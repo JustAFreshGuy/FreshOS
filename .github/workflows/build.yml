@@ -49,7 +49,7 @@ jobs:
 
                     # 6. Install WhiteSur macOS Dark Theme & Icons into the live OS
           mkdir -p /tmp/freshos-profile/airootfs/usr/share/themes /tmp/freshos-profile/airootfs/usr/share/icons
-          GH_BASE="https://github.com"
+          GH_BASE="https://github.com/vinceliuice"
           git clone --depth=1 "${GH_BASE}/WhiteSur-gtk-theme.git" /tmp/ws-theme
           /tmp/ws-theme/install.sh -d /tmp/freshos-profile/airootfs/usr/share/themes -c Dark -N glassy
           git clone --depth=1 "${GH_BASE}/WhiteSur-icon-theme.git" /tmp/ws-icons
