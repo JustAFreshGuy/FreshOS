@@ -47,14 +47,15 @@ jobs:
           Session=plasma
           EOF
 
-                    # 6. Install WhiteSur macOS Dark Theme & Icons into the live OS
-          pacman -S --noconfirm sassc glib2-devel
-          mkdir -p /tmp/freshos-profile/airootfs/usr/share/themes /tmp/freshos-profile/airootfs/usr/share/icons
-          GH_BASE="https://github.com/vinceliuice"
-          git clone --depth=1 "${GH_BASE}/WhiteSur-gtk-theme.git" /tmp/ws-theme
-          /tmp/ws-theme/install.sh -d /tmp/freshos-profile/airootfs/usr/share/themes -c Dark -N glassy
-          git clone --depth=1 "${GH_BASE}/WhiteSur-icon-theme.git" /tmp/ws-icons
-          /tmp/ws-icons/install.sh -d /tmp/freshos-profile/airootfs/usr/share/icons
+                    # 6. Install WhiteSur macOS Theme & Icons into the live OS
+          mkdir -p /tmp/freshos-profile/airootfs/usr/share/plasma/desktoptheme /tmp/freshos-profile/airootfs/usr/share/icons
+          GH_HOST="github.com"
+          GH_ORG="vinceliuice"
+          git clone --depth=1 "https://${GH_HOST}/${GH_ORG}/WhiteSur-kde.git" /tmp/ws-kde
+          cp -r /tmp/ws-kde/plasma/desktoptheme/* /tmp/freshos-profile/airootfs/usr/share/plasma/desktoptheme/
+          git clone --depth=1 "https://${GH_HOST}/${GH_ORG}/WhiteSur-icon-theme.git" /tmp/ws-icons
+          cp -r /tmp/ws-icons/src/* /tmp/freshos-profile/airootfs/usr/share/icons/
+
 
 
 
