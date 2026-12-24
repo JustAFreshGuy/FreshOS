@@ -48,6 +48,7 @@ jobs:
           EOF
 
                     # 6. Install WhiteSur macOS Dark Theme & Icons into the live OS
+          pacman -S --noconfirm sassc glib2-devel
           mkdir -p /tmp/freshos-profile/airootfs/usr/share/themes /tmp/freshos-profile/airootfs/usr/share/icons
           GH_BASE="https://github.com/vinceliuice"
           git clone --depth=1 "${GH_BASE}/WhiteSur-gtk-theme.git" /tmp/ws-theme
