@@ -1,0 +1,79 @@
+name: Build FreshOS ISO
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - name: Checkout FreshOS repo
+        uses: actions/checkout@v4
+
+      - name: Setup Arch environment and build FreshOS ISO
+        run: |
+          # 1. Enable multilib for Wine & update packages
+          sed -i '/\[multilib\]/,/Include/s/^#//' /etc/pacman.conf
+          pacman -Syu --noconfirm archiso git
+
+          # 2. Copy your customized releng profile
+          cp -r configs/releng /tmp/freshos-profile
+          sed -i '/\[multilib\]/,/Include/s/^#//' /tmp/freshos-profile/pacman.conf
+
+          # 3. Personalize OS name & hostname to FreshOS
+          echo "FreshOS" > /tmp/freshos-profile/airootfs/etc/hostname
+          sed -i 's/Arch Linux/FreshOS/g' /tmp/freshos-profile/profiledef.sh
+          sed -i 's/archlinux/freshos/g' /tmp/freshos-profile/profiledef.sh
+
+          # 4. Enable SDDM graphical desktop + NetworkManager + PipeWire audio
+          mkdir -p /tmp/freshos-profile/airootfs/etc/systemd/system/multi-user.target.wants
+          ln -sf /usr/lib/systemd/system/sddm.service /tmp/freshos-profile/airootfs/etc/systemd/system/display-manager.service
+          ln -sf /usr/lib/systemd/system/NetworkManager.service /tmp/freshos-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
+
+          # 5. Create live user 'fresh' with passwordless sudo & auto-login
+          echo "fresh:x:1000:1000:FreshOS User:/home/fresh:/bin/zsh" >> /tmp/freshos-profile/airootfs/etc/passwd
+          echo "fresh::19000:0:99999:7:::" >> /tmp/freshos-profile/airootfs/etc/shadow
+          echo "fresh:x:1000:" >> /tmp/freshos-profile/airootfs/etc/group
+          mkdir -p /tmp/freshos-profile/airootfs/etc/sudoers.d
+          echo "fresh ALL=(ALL) NOPASSWD: ALL" > /tmp/freshos-profile/airootfs/etc/sudoers.d/fresh
+          chmod 440 /tmp/freshos-profile/airootfs/etc/sudoers.d/fresh
+
+          mkdir -p /tmp/freshos-profile/airootfs/etc/sddm.conf.d
+          cat << 'EOF' > /tmp/freshos-profile/airootfs/etc/sddm.conf.d/autologin.conf
+          [Autologin]
+          User=fresh
+          Session=plasma
+          EOF
+
+          # 6. Install WhiteSur macOS Dark Theme & Icons into the live OS
+          mkdir -p /tmp/freshos-profile/airootfs/usr/share/themes /tmp/freshos-profile/airootfs/usr/share/icons
+          git clone --depth=1 https://github.com /tmp/ws-theme
+          /tmp/ws-theme/install.sh -d /tmp/freshos-profile/airootfs/usr/share/themes -c Dark -N glassy
+          git clone --depth=1 https://github.com /tmp/ws-icons
+          /tmp/ws-icons/install.sh -d /tmp/freshos-profile/airootfs/usr/share/icons
+
+          # 7. Configure macOS-style floating KDE dock + top bar + default user files
+          mkdir -p /tmp/freshos-profile/airootfs/etc/skel/.config
+          cat << 'EOF' > /tmp/freshos-profile/airootfs/etc/skel/.config/kdeglobals
+          [General]
+          ColorScheme=BreezeDark
+          Name=FreshOS Glass
+          [Icons]
+          Theme=WhiteSur-dark
+          EOF
+
+          # Copy /etc/skel to /home/fresh
+          mkdir -p /tmp/freshos-profile/airootfs/home/fresh
+          cp -r /tmp/freshos-profile/airootfs/etc/skel/. /tmp/freshos-profile/airootfs/home/fresh/
+
+          # 8. Build the FreshOS ISO!
+          mkdir -p /tmp/out
+          mkarchiso -v -w /tmp/work -o /tmp/out /tmp/freshos-profile
+
+      - name: Upload FreshOS ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreshOS-x86_64-ISO
+          path: /tmp/out/*.iso
