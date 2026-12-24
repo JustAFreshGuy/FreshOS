@@ -47,12 +47,13 @@ jobs:
           Session=plasma
           EOF
 
-          # 6. Install WhiteSur macOS Dark Theme & Icons into the live OS
+                    # 6. Install WhiteSur macOS Dark Theme & Icons into the live OS
           mkdir -p /tmp/freshos-profile/airootfs/usr/share/themes /tmp/freshos-profile/airootfs/usr/share/icons
           git clone --depth=1 https://github.com /tmp/ws-theme
           /tmp/ws-theme/install.sh -d /tmp/freshos-profile/airootfs/usr/share/themes -c Dark -N glassy
           git clone --depth=1 https://github.com /tmp/ws-icons
           /tmp/ws-icons/install.sh -d /tmp/freshos-profile/airootfs/usr/share/icons
+
 
           # 7. Configure macOS-style floating KDE dock + top bar + default user files
           mkdir -p /tmp/freshos-profile/airootfs/etc/skel/.config
